@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>원본 이미지</title>
+  <style>
+    body {
+      margin: 0;
+      background: #111;
+    }
+
+    img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: none;
+    }
+  </style>
+</head>
+<body>
+  <img id="original" alt="원본 이미지">
+  <script>
+    const src = new URLSearchParams(location.search).get("src") || "";
+    const safe = src.startsWith("images/") && !src.includes("..");
+    const img = document.getElementById("original");
+    if (safe) {
+      img.src = src;
+      img.alt = src.split("/").pop();
+    }
+  </script>
+</body>
+</html>

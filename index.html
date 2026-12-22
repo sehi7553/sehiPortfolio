@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>박세희 포트폴리오</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <style>
+    :root {
+      --bg: #f2f4f6;
+      --ink: #191f28;
+      --muted: #8b95a1;
+      --blue: #3182f6;
+      --card: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Pretendard", "Malgun Gothic", sans-serif;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar .inner,
+    .wrap {
+      width: calc(100% - 40px);
+      margin: 0 auto;
+    }
+
+    .topbar .inner {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 64px;
+      padding: 12px 0;
+    }
+
+    .name {
+      margin: 0;
+      max-width: calc(100% - 320px);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .label {
+      position: absolute;
+      right: 0;
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .wrap { padding: 36px 0 80px; }
+
+    .gallery {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .gallery-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .gallery > li,
+    .gallery-col > li {
+      margin: 0;
+      animation: rise 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--i, 0) * 48ms);
+    }
+
+    .card { margin: 0; min-width: 0; }
+
+    .card button {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      border-radius: 20px;
+      background: var(--card);
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(25, 31, 40, 0.04);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+    }
+
+    .thumb { background: #eef1f4; overflow: hidden; }
+
+    .thumb img {
+      display: block;
+      width: 100%;
+      height: auto;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card button:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 32px rgba(25, 31, 40, 0.1);
+    }
+
+    .card button:hover .thumb img { transform: scale(1.035); }
+
+    .card button:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 3px;
+    }
+
+    .caption {
+      margin: 0;
+      padding: 16px 18px 18px;
+    }
+
+    .title {
+      display: block;
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .meta {
+      display: block;
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .detail[hidden],
+    .feed[hidden] { display: none; }
+
+    .back {
+      position: absolute;
+      left: 0;
+      display: inline-flex;
+      align-items: center;
+      flex: none;
+      height: 36px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.28s ease, background 0.28s ease;
+    }
+
+    .back:hover { transform: translateX(-3px); background: #e8ebef; }
+
+    .back[hidden] { display: none; }
+
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 420px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .detail-image,
+    .detail-info {
+      background: #fff;
+      border-radius: 20px;
+    }
+
+    .detail-image button {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: zoom-in;
+    }
+
+    .detail-image img {
+      display: block;
+      width: 100%;
+      height: auto;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .detail-image button:hover img { transform: scale(1.015); }
+
+    .detail.is-open .detail-image,
+    .detail.is-open .detail-info {
+      animation: rise 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .detail.is-open .detail-info { animation-delay: 0.08s; }
+
+    .detail-info {
+      padding: 28px;
+      position: sticky;
+      top: 84px;
+    }
+
+    .detail-info h2 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: -0.04em;
+      line-height: 1.3;
+    }
+
+    .detail-info .meta {
+      margin-top: 8px;
+      font-size: 15px;
+    }
+
+    .concept {
+      margin: 18px 0 0;
+      color: #4e5968;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .block {
+      margin: 22px 0 0;
+    }
+
+    .block h3 {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 12px 0 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .swatch i {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 1px rgba(25, 31, 40, 0.08);
+    }
+
+    .design {
+      margin: 0;
+      color: #4e5968;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .facts {
+      display: grid;
+      gap: 12px;
+      margin: 22px 0 0;
+    }
+
+    .facts div {
+      display: grid;
+      grid-template-columns: 88px 1fr;
+      gap: 8px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .facts dt {
+      margin: 0;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .facts dd { margin: 0; font-weight: 600; }
+
+    .live {
+      display: inline-block;
+      max-width: 100%;
+      margin-top: 22px;
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.5;
+      text-decoration: none;
+      word-break: break-all;
+      transition: opacity 0.25s ease;
+    }
+
+    .live:hover { opacity: 0.72; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    .live[hidden] { display: none; }
+
+    .hint {
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 720px) {
+      .topbar .inner,
+      .wrap { width: calc(100% - 32px); }
+      .wrap { padding-top: 24px; }
+      .name {
+        max-width: 100%;
+        padding: 0 108px;
+        font-size: 13px;
+      }
+      .label { font-size: 12px; }
+      .gallery { flex-direction: column; }
+      .thumb img { width: 100%; height: auto; }
+      .detail-layout { grid-template-columns: 1fr; }
+      .detail-info { position: static; }
+      .detail-info h2 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="inner">
+      <button class="back" type="button" hidden>돌아가기</button>
+      <h1 class="name">생각을 표현하고, 감각으로 가치를 더하는 웹디자이너</h1>
+      <p class="label">박세희 포트폴리오</p>
+    </div>
+  </header>
+
+  <div class="wrap feed" id="feed">
+    <ul class="gallery">
+      <li>
+        <figure class="card">
+          <button type="button" data-full="images/main6_2.jpg" data-alt="포항문화포털">
+            <div class="thumb"><img src="images/main6_2.jpg" alt="포항문화포털"></div>
+            <p class="caption">
+              <span class="title">포항문화포털</span>
+              <span class="meta">메인 화면</span>
+            </p>
+          </button>
+        </figure>
+      </li>
+      <li>
+        <figure class="card wide">
+          <button type="button" data-full="images/양소크레인모바일점검시스템 시안3.jpg" data-alt="양소크레인 모바일 점검 시스템">
+            <div class="thumb"><img src="images/양소크레인모바일점검시스템%20시안3.jpg" alt="양소크레인 모바일 점검 시스템"></div>
+            <p class="caption">
+              <span class="title">양소크레인 모바일 점검 시스템</span>
+              <span class="meta">모바일 시안</span>
+            </p>
+          </button>
+        </figure>
+      </li>
+      <li>
+        <figure class="card">
+          <button type="button" data-full="images/main_1.jpg" data-alt="피에라">
+            <div class="thumb"><img src="images/main_1.jpg" alt="피에라"></div>
+            <p class="caption">
+              <span class="title">피에라</span>
+              <span class="meta">메인 화면</span>
+            </p>
+          </button>
+        </figure>
+      </li>
+      <li>
+        <figure class="card">
+          <button type="button" data-full="images/복리후생포털.jpg" data-alt="복리후생포털">
+            <div class="thumb"><img src="images/복리후생포털.jpg" alt="복리후생포털"></div>
+            <p class="caption">
+              <span class="title">복리후생포털</span>
+              <span class="meta">웹사이트</span>
+            </p>
+          </button>
+        </figure>
+      </li>
+      <li>
+        <figure class="card">
+          <button type="button" data-full="images/항공과대학교-외국인-입학팀-홈페이지-시안2.jpg" data-alt="POSTECH">
+            <div class="thumb"><img src="images/항공과대학교-외국인-입학팀-홈페이지-시안2.jpg" alt="POSTECH"></div>
+            <p class="caption">
+              <span class="title">POSTECH</span>
+              <span class="meta">영문 홈페이지 시안</span>
+            </p>
+          </button>
+        </figure>
+      </li>
+      <li>
+        <figure class="card">
+          <button type="button" data-full="images/screencapture-sid-seoul-go-kr-front-kr-index-do-2024-04-25-10_35_35.png" data-alt="서울국제교류복합지구">
+            <div class="thumb"><img src="images/screencapture-sid-seoul-go-kr-front-kr-index-do-2024-04-25-10_35_35.png" alt="서울국제교류복합지구"></div>
+            <p class="caption">
+              <span class="title">서울국제교류복합지구</span>
+              <span class="meta">메인 화면</span>
+            </p>
+          </button>
+        </figure>
+      </li>
+      <li>
+        <figure class="card">
+          <button type="button" data-full="images/screencapture-hubizict-index-do-2025-03-12-16_56_16.png" data-alt="휴비즈ICT">
+            <div class="thumb"><img src="images/screencapture-hubizict-index-do-2025-03-12-16_56_16.png" alt="휴비즈ICT"></div>
+            <p class="caption">
+              <span class="title">휴비즈ICT</span>
+              <span class="meta">메인 화면</span>
+            </p>
+          </button>
+        </figure>
+      </li>
+      <li>
+        <figure class="card">
+          <button type="button" data-full="images/휴비즈ICT.jpg" data-alt="휴비즈ICT 메인">
+            <div class="thumb"><img src="images/휴비즈ICT.jpg" alt="휴비즈ICT 메인"></div>
+            <p class="caption">
+              <span class="title">휴비즈ICT 메인</span>
+              <span class="meta">웹사이트</span>
+            </p>
+          </button>
+        </figure>
+      </li>
+      <li>
+        <figure class="card">
+          <button type="button" data-full="images/휴비즈ICT2_2.jpg" data-alt="휴비즈ICT 서비스">
+            <div class="thumb"><img src="images/휴비즈ICT2_2.jpg" alt="휴비즈ICT 서비스"></div>
+            <p class="caption">
+              <span class="title">휴비즈ICT 서비스</span>
+              <span class="meta">웹사이트</span>
+            </p>
+          </button>
+        </figure>
+      </li>
+      <li>
+        <figure class="card">
+          <button type="button" data-full="images/main_3.jpg" data-alt="RIST">
+            <div class="thumb"><img src="images/main_3.jpg" alt="RIST"></div>
+            <p class="caption">
+              <span class="title">RIST</span>
+              <span class="meta">메인 화면</span>
+            </p>
+          </button>
+        </figure>
+      </li>
+      <li>
+        <figure class="card">
+          <button type="button" data-full="images/RIST_메인1_모바일.jpg" data-alt="RIST 모바일">
+            <div class="thumb"><img src="images/RIST_메인1_모바일.jpg" alt="RIST 모바일"></div>
+            <p class="caption">
+              <span class="title">RIST 모바일</span>
+              <span class="meta">모바일</span>
+            </p>
+          </button>
+        </figure>
+      </li>
+      <li>
+        <figure class="card">
+          <button type="button" data-full="images/gbtp.jpg" data-alt="경북테크노파크">
+            <div class="thumb"><img src="images/gbtp.jpg" alt="경북테크노파크"></div>
+            <p class="caption">
+              <span class="title">경북테크노파크</span>
+              <span class="meta">메인 화면</span>
+            </p>
+          </button>
+        </figure>
+      </li>
+      <li>
+        <figure class="card">
+          <button type="button" data-full="images/문화재단.jpg" data-alt="포항문화재단">
+            <div class="thumb"><img src="images/문화재단.jpg" alt="포항문화재단"></div>
+            <p class="caption">
+              <span class="title">포항문화재단</span>
+              <span class="meta">웹사이트</span>
+            </p>
+          </button>
+        </figure>
+      </li>
+    </ul>
+  </div>
+
+  <div class="wrap detail" id="detail" hidden>
+    <div class="detail-layout">
+      <div class="detail-image">
+        <button type="button" id="detail-open" aria-label="원본 이미지 보기">
+          <img id="detail-img" alt="">
+        </button>
+      </div>
+      <aside class="detail-info">
+        <h2 id="detail-title"></h2>
+        <p class="meta" id="detail-meta"></p>
+        <p class="concept" id="detail-concept"></p>
+        <div class="block">
+          <h3>주 색상</h3>
+          <div class="swatches" id="detail-colors"></div>
+        </div>
+        <div class="block">
+          <h3>디자인 컨셉</h3>
+          <p class="design" id="detail-design"></p>
+        </div>
+        <dl class="facts">
+          <div><dt>작업 기간</dt><dd id="detail-period"></dd></div>
+          <div><dt>투입 기간</dt><dd id="detail-join"></dd></div>
+          <div><dt>투입 영역</dt><dd id="detail-area"></dd></div>
+        </dl>
+        <a class="live" id="detail-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+        <p class="hint">이미지를 누르면 원본이 새 창에서 100%로 열립니다.</p>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const back = document.querySelector(".back");
+    const feed = document.getElementById("feed");
+    const detail = document.getElementById("detail");
+    const detailImg = document.getElementById("detail-img");
+    const detailTitle = document.getElementById("detail-title");
+    const detailMeta = document.getElementById("detail-meta");
+    const detailConcept = document.getElementById("detail-concept");
+    const detailColors = document.getElementById("detail-colors");
+    const detailDesign = document.getElementById("detail-design");
+    const detailPeriod = document.getElementById("detail-period");
+    const detailJoin = document.getElementById("detail-join");
+    const detailArea = document.getElementById("detail-area");
+    const detailLink = document.getElementById("detail-link");
+    const buttons = [...document.querySelectorAll(".card button")];
+
+    const works = [
+      { concept: "공연, 전시, 축제, 문화소식을 한곳에서 찾도록 구성한 포항문화포털 메인 화면입니다.", design: "흰 배경 위에 큰 전시 배너와 행사 카드를 두고, 하단 문화영상은 시안 물결 배경으로 구분한 밝고 열린 구성입니다.", colors: [{ name: "시안", hex: "#13AEE6" }, { name: "블루", hex: "#285898" }], period: "2025.07.28 ~ 2026.01.08", join: "2025.07.28 ~ 2026.01.08", area: "디자인, UI/UX 디자인, 퍼블리싱, 프론트엔드 개발", link: "https://www.phcf.or.kr/" },
+      { concept: "크레인 점검 항목을 모바일에서 입력하고 저장하는 점검 시스템 시안입니다.", design: "블루 헤더와 큰 버튼, 흰 입력 화면으로 현장 점검을 단계별로 진행하게 만든 모바일 업무 시안입니다.", colors: [{ name: "블루", hex: "#0050F0" }, { name: "화이트", hex: "#FFFFFF" }], period: "2025.08.11 ~ 2025.10.24", join: "2025.08.11 ~ 2025.10.24", area: "디자인, UI/UX 디자인, 퍼블리싱, 프론트엔드 개발", link: "" },
+      { concept: "객실, 서비스, 갤러리를 사진 중심으로 소개하는 피에라 숙소 메인 화면입니다.", design: "넓은 여백과 둥근 사진 카드로 객실과 서비스를 보여주고, 하단은 딥 틸로 마무리한 차분한 숙소 화면입니다.", colors: [{ name: "딥 틸", hex: "#165857" }, { name: "화이트", hex: "#FFFFFF" }], period: "2025.03.24 ~ 2025.06.20", join: "2025.03.24 ~ 2025.06.20", area: "디자인, UI/UX 디자인, 퍼블리싱, 프론트엔드 개발", link: "" },
+      { concept: "자녀학자금 등 임직원 복지 제도를 왼쪽 메뉴로 안내하는 PNR 복리후생포털 화면입니다.", design: "왼쪽 메뉴와 큰 안내 사진을 나누고, 블루 선택 메뉴로 복지 항목을 고르게 한 업무용 포털 구성입니다.", colors: [{ name: "블루", hex: "#3C5AD2" }, { name: "라이트 블루", hex: "#3D9EEF" }], period: "2024.07.01 ~ 2025.02.14", join: "2024.07.01 ~ 2025.02.14", area: "디자인, UI/UX 디자인, 퍼블리싱, 프론트엔드 개발", link: "" },
+      { concept: "학교 소식, 행사, 대학원 입학 안내를 영문으로 보여주는 POSTECH 홈페이지 시안입니다.", design: "마젠타 히어로와 골드 행사 카드, 네이비 안내 배너로 학교의 성과와 소식을 강조한 영문 홈페이지 시안입니다.", colors: [{ name: "마젠타", hex: "#C61065" }, { name: "골드", hex: "#AB8E62" }, { name: "네이비", hex: "#204078" }], period: "2024.03.04 ~ 2024.05.17", join: "2024.03.04 ~ 2024.05.17", area: "디자인, UI/UX 디자인, 퍼블리싱, 프론트엔드 개발", link: "https://www.postech.ac.kr/eng/" },
+      { concept: "사업 내용과 새소식, 영상 자료를 소개하는 서울국제교류복합지구 누리집 메인 화면입니다.", design: "블루 헤더와 항공 사진 히어로, 사업 카드와 영상 영역으로 지구 개발 내용을 소개하는 공공 누리집 구성입니다.", colors: [{ name: "블루", hex: "#0C82E9" }, { name: "화이트", hex: "#FFFFFF" }], period: "2024.02.13 ~ 2024.04.26", join: "2024.02.13 ~ 2024.04.26", area: "디자인, UI/UX 디자인, 퍼블리싱, 프론트엔드 개발", link: "" },
+      { concept: "디지털트윈과 스마트 MES, 커뮤니케이션을 이어서 보여주는 휴비즈ICT 메인 화면입니다.", design: "어두운 기술 비주얼로 시작하고, 화이트 카드와 틸·네이비 섹션으로 솔루션을 정리한 기업 메인입니다.", colors: [{ name: "네이비", hex: "#09285B" }, { name: "틸", hex: "#2D7F99" }], period: "2024.01.02 ~ 2024.03.29", join: "2024.01.02 ~ 2024.03.29", area: "디자인, UI/UX 디자인, 퍼블리싱, 프론트엔드 개발", link: "https://hubizict.com/hubizict/index.do" },
+      { concept: "웹 제작, 시스템 개발, 응용 개발과 기술 소개를 카드형으로 배치한 휴비즈ICT 화면입니다.", design: "인디고와 주황의 큰 서비스 카드, 원형 기술 아이콘으로 사업 영역을 한눈에 보여주는 컬러풀한 구성입니다.", colors: [{ name: "인디고", hex: "#4552DE" }, { name: "오렌지", hex: "#F8A602" }], period: "2024.01.02 ~ 2024.03.29", join: "2024.01.02 ~ 2024.03.29", area: "디자인, UI/UX 디자인, 퍼블리싱, 프론트엔드 개발", link: "https://hubizict.com/hubizict/index.do" },
+      { concept: "사업 영역, 솔루션, 소식, 파트너를 순서대로 보여주는 휴비즈ICT 메인 화면입니다.", design: "라이트 블루 배경과 원형 사업 이미지, 강한 블루 솔루션 영역으로 IT 서비스 흐름을 보여주는 구성입니다.", colors: [{ name: "블루", hex: "#0134FF" }, { name: "라이트 블루", hex: "#78A8F0" }], period: "2024.01.02 ~ 2024.03.29", join: "2024.01.02 ~ 2024.03.29", area: "디자인, UI/UX 디자인, 퍼블리싱, 프론트엔드 개발", link: "https://hubizict.com/hubizict/index.do" },
+      { concept: "주요 연구 분야와 기술 이전, RIST 채널을 안내하는 포항산업과학연구원 메인 화면입니다.", design: "짙은 틸 히어로와 연구 분야 패널을 중심으로, 기술 이전과 채널 소식을 단정하게 이어 붙인 연구기관 화면입니다.", colors: [{ name: "다크 틸", hex: "#073042" }, { name: "네이비", hex: "#0F1D2A" }], period: "2023.08.24 ~ 2023.11.30", join: "2023.08.24 ~ 2023.11.30", area: "디자인, UI/UX 디자인, 퍼블리싱, 프론트엔드 개발", link: "https://www.rist.re.kr/" },
+      { concept: "혁신기술, 연구 소식, 기관 소개를 모바일 화면에 맞춰 정리한 RIST 화면입니다.", design: "어두운 네이비 히어로 아래 연구 분야를 카드로 나누고, 소식과 영상을 세로로 쌓은 모바일 구성입니다.", colors: [{ name: "네이비", hex: "#202454" }, { name: "다크 블루", hex: "#111F3A" }], period: "2023.08.24 ~ 2023.11.30", join: "2023.08.24 ~ 2023.11.30", area: "디자인, UI/UX 디자인, 퍼블리싱, 프론트엔드 개발", link: "https://www.rist.re.kr/" },
+      { concept: "사업 공고와 지원 분야, 기관 소식을 바로 찾게 구성한 경북테크노파크 메인 화면입니다.", design: "기관 전경 사진 위에 공고와 지원 분야 아이콘을 배치하고, 네이비와 시안으로 공공기관의 신뢰감을 준 구성입니다.", colors: [{ name: "네이비", hex: "#0D3954" }, { name: "시안", hex: "#00AFE4" }], period: "2022.10.01 ~ 2023.04.10", join: "2022.10.01 ~ 2023.04.10", area: "디자인, UI/UX 디자인, 퍼블리싱, 프론트엔드 개발", link: "https://www.gbtp.or.kr/" },
+      { concept: "재단 소개, 문화공간, 축제, 열린광장 메뉴로 재단 소식을 보여주는 포항문화재단 화면입니다.", design: "왼쪽 세로 메뉴와 큰 행사 슬라이드를 나란히 두고, 하늘색과 그린, 블랙 메뉴로 재단의 밝은 인상을 만든 구성입니다.", colors: [{ name: "스카이", hex: "#B8E8F8" }, { name: "그린", hex: "#406828" }, { name: "블랙", hex: "#000000" }], period: "2019.09.23 ~ 2020.05.01", join: "2019.09.23 ~ 2020.05.01", area: "디자인, UI/UX 디자인, 퍼블리싱, 프론트엔드 개발", link: "https://www.phcf.or.kr/phcf/index.do" }
+    ];
+
+    buttons.forEach((button, index) => {
+      button.dataset.id = String(index);
+      button.addEventListener("click", () => {
+        location.hash = "#/work/" + index;
+      });
+    });
+
+    const gallery = document.querySelector(".gallery");
+    const galleryItems = [...gallery.children];
+    galleryItems.forEach((item, index) => item.style.setProperty("--i", String(index)));
+
+    function columnCount() {
+      if (window.innerWidth <= 720) return 1;
+      if (window.innerWidth <= 900) return 2;
+      if (window.innerWidth <= 1200) return 3;
+      if (window.innerWidth >= 1600) return 5;
+      return 4;
+    }
+
+    function layoutGallery() {
+      const count = columnCount();
+      const columns = Array.from({ length: count }, () => {
+        const column = document.createElement("div");
+        column.className = "gallery-col";
+        return column;
+      });
+      galleryItems.forEach((item, index) => columns[index % count].append(item));
+      gallery.replaceChildren(...columns);
+    }
+
+    layoutGallery();
+    window.addEventListener("resize", layoutGallery);
+
+    function showFeed() {
+      detail.hidden = true;
+      detail.classList.remove("is-open");
+      feed.hidden = false;
+      back.hidden = true;
+      detailImg.removeAttribute("src");
+    }
+
+    function showDetail(index) {
+      const button = buttons[index];
+      if (!button) {
+        showFeed();
+        return;
+      }
+      const work = works[index];
+      detailImg.src = button.dataset.full;
+      detailImg.alt = button.dataset.alt;
+      detailTitle.textContent = button.querySelector(".title").textContent;
+      detailMeta.textContent = button.querySelector(".meta").textContent;
+      detailConcept.textContent = work.concept;
+      detailDesign.textContent = work.design;
+      detailColors.replaceChildren(...work.colors.map((color) => {
+        const item = document.createElement("span");
+        item.className = "swatch";
+        const chip = document.createElement("i");
+        chip.style.background = color.hex;
+        item.append(chip, document.createTextNode(color.name + " " + color.hex));
+        return item;
+      }));
+      detailPeriod.textContent = work.period;
+      detailJoin.textContent = work.join;
+      detailArea.textContent = work.area;
+      if (work.link) {
+        detailLink.hidden = false;
+        detailLink.href = work.link;
+        detailLink.textContent = work.link;
+      } else {
+        detailLink.hidden = true;
+        detailLink.removeAttribute("href");
+        detailLink.textContent = "";
+      }
+      feed.hidden = true;
+      detail.hidden = false;
+      detail.classList.remove("is-open");
+      back.hidden = false;
+      window.scrollTo(0, 0);
+      requestAnimationFrame(() => detail.classList.add("is-open"));
+    }
+
+    function route() {
+      const match = location.hash.match(/^#\/work\/(\d+)$/);
+      if (match) showDetail(Number(match[1]));
+      else showFeed();
+    }
+
+    back.addEventListener("click", () => {
+      location.hash = "";
+    });
+
+    document.getElementById("detail-open").addEventListener("click", () => {
+      const src = detailImg.getAttribute("src");
+      if (!src) return;
+      window.open("viewer.html?src=" + encodeURIComponent(src), "_blank");
+    });
+
+    window.addEventListener("hashchange", route);
+    route();
+  </script>
+</body>
+</html>
